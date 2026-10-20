@@ -23,7 +23,7 @@ const getSelectValue = function (name) {
 //////////////////////
 
 const TIER_MIN = -5;
-const TIER_WEIGHT = 0.1;
+const TIER_WEIGHT = 0.2;
 const COUNTER_WEIGHT = 1.5 / 5; //Divided by 5 enemy heroes.
 const MIN_COUNTER_VALUE = 20;
 const SINERGY_WEIGHT = 0.4 / 4; //Divided by 4 allied heroes.
