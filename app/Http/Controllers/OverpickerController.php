@@ -151,14 +151,15 @@ class OverpickerController extends BaseController
         $whoCountersKeywords = [];
         foreach ($heroes_obj as $hero) {
             $whoCountersKeywords[] = 'who counters ' . strtolower($hero['name']) . ' overwatch';
+            $whoCountersKeywords[] = 'who does ' . strtolower($hero['name']) . ' counter';
         }
 
         $seo = [
-            'title'          => 'Overwatch Hero Counters Chart – Complete Counter Matrix',
-            'keywords'       => 'overwatch counters list, overwatch hero counters chart, ' . implode(', ', $whoCountersKeywords) . ', overwatch matchup chart, overwatch counter matrix',
-            'description'    => 'View the complete Overwatch hero counters chart with our interactive counter matrix. Understand the -20 to 20 scoring system to find which heroes counter your enemies and win more games.',
-            'og_title'       => 'Overwatch Hero Counters Chart – Complete Counter Matrix',
-            'og_description' => 'View the complete Overwatch hero counters chart with our interactive counter matrix. Understand the -20 to 20 scoring system to find which heroes counter your enemies.',
+            'title'          => 'Overwatch Hero Counters Chart – Who Counters Who',
+            'keywords'       => 'overwatch counters list, overwatch hero counters chart, ' . implode(', ', $whoCountersKeywords) . ', overwatch matchup chart, overwatch counter matrix, who counters who overwatch, heroes good against, overwatch hero matchups',
+            'description'    => 'Interactive Overwatch counter matrix: see who counters each hero and which heroes they counter, scored from -20 to +20, to pick better matchups and win more.',
+            'og_title'       => 'Overwatch Hero Counters Chart – Who Counters Who',
+            'og_description' => 'See who counters each Overwatch hero and which heroes they counter, with every matchup scored from -20 to +20.',
             'og_url'         => 'https://overpicker.com/counters',
         ];
 
