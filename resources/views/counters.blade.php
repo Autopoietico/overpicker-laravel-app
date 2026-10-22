@@ -11,23 +11,24 @@
     <section class="mb-16 text-center sm:text-left text-sm max-w-4xl m-auto px-4 mt-6">
         <div class="glass-panel p-6 rounded-3xl border border-white/10 shadow-lg text-slate-300 poppins leading-relaxed">
             <p class="sm:text-lg mb-4 text-slate-200">
-                Select a hero below to see how every other hero matches up against them, ranked from their hardest counters to the heroes they beat.
+                <span id="modeIntro">Select a hero below to see how every other hero matches up against them, ranked from their hardest counters to the heroes they beat.</span>
+                Use the toggle to switch between who counters your hero and who your hero counters.
                 On desktop, the results are divided by role. On mobile, you can use the role tabs to navigate the list.
             </p>
             <div class="pt-4 border-t border-white/5">
                 <p class="font-semibold text-slate-200 mb-2">How the Scoring System Works:</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-350">
                     <p>
-                        <strong class="text-emerald-400 font-bold">+20 (Hard Counter):</strong> This hero dominates your selected hero.
+                        <strong id="score20Label" class="text-emerald-400 font-bold">+20 (Hard Counter):</strong> <span id="score20">This hero dominates your selected hero.</span>
                     </p>
                     <p>
-                        <strong class="text-emerald-300 font-bold">+10 (Favorable Matchup):</strong> This hero has clear utility, damage, or positional advantages over your selected hero.
+                        <strong class="text-emerald-300 font-bold">+10 (Favorable Matchup):</strong> <span id="score10">This hero has clear utility, damage, or positional advantages over your selected hero.</span>
                     </p>
                     <p>
                         <strong class="text-slate-400 font-bold">0 (Skill Matchup):</strong> Neither hero has an inherent kit or mechanical advantage; the outcome depends on player skill.
                     </p>
                     <p>
-                        <strong class="text-rose-400 font-bold">-10 to -20 (Weak Matchup):</strong> This hero is weak against your selected hero.
+                        <strong class="text-rose-400 font-bold">-10 to -20 (Weak Matchup):</strong> <span id="scoreNeg">This hero is weak against your selected hero.</span>
                     </p>
                 </div>
             </div>
@@ -67,6 +68,22 @@
                     @endforeach
                 </div>
             </div>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <button onclick="setViewMode('countered')"
+                class="view-mode-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-slate-300 font-semibold poppins text-xs uppercase"
+                data-mode="countered">
+                <i class="bi bi-shield-exclamation"></i>
+                <span class="view-mode-label">Who counters this hero</span>
+            </button>
+            <button onclick="setViewMode('beats')"
+                class="view-mode-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-slate-300 font-semibold poppins text-xs uppercase"
+                data-mode="beats">
+                <i class="bi bi-lightning-charge"></i>
+                <span class="view-mode-label">Who this hero counters</span>
+            </button>
         </div>
 
         <!-- Role Filters (mobile only) -->
@@ -167,7 +184,7 @@
                     <div class="w-12 h-9 bg-emerald-600 rounded-lg flex items-center justify-center mb-2 shadow text-white font-bold text-sm">
                         +20
                     </div>
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide poppins text-center">Hard Counter</span>
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide poppins text-center" id="legend20">Hard Counter</span>
                 </div>
                 <div class="flex flex-col items-center">
                     <div class="w-12 h-9 bg-emerald-500 rounded-lg flex items-center justify-center mb-2 shadow text-white font-bold text-sm">
@@ -191,7 +208,7 @@
                     <div class="w-12 h-9 bg-rose-600 rounded-lg flex items-center justify-center mb-2 shadow text-white font-bold text-sm mx-auto">
                         -20
                     </div>
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide poppins text-center">Hard Countered</span>
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide poppins text-center" id="legendNeg20">Hard Countered</span>
                 </div>
             </div>
         </div>
@@ -205,6 +222,30 @@
 
         let selectedHero = null;
         let activeRoleFilter = null;
+        let viewMode = 'countered';
+
+        const modeCopy = {
+            countered: {
+                intro: 'Select a hero below to see how every other hero matches up against them, ranked from their hardest counters to the heroes they beat.',
+                score20Label: '+20 (Hard Counter):',
+                score20: 'This hero dominates your selected hero.',
+                score10: 'This hero has clear utility, damage, or positional advantages over your selected hero.',
+                scoreNeg: 'This hero is weak against your selected hero.',
+                legend20: 'Hard Counter',
+                legendNeg20: 'Hard Countered',
+                info: 'Heroes that counter: ',
+            },
+            beats: {
+                intro: 'Select a hero below to see how they match up against every other hero, ranked from the heroes they counter hardest to the ones that beat them.',
+                score20Label: '+20 (Hard Counters It):',
+                score20: 'Your selected hero dominates this hero.',
+                score10: 'Your selected hero has clear utility, damage, or positional advantages over this hero.',
+                scoreNeg: 'Your selected hero is weak against this hero.',
+                legend20: 'Dominates',
+                legendNeg20: 'Dominated',
+                info: 'Heroes countered by: ',
+            },
+        };
 
         const roleBodies = {
             Tank: document.getElementById('tankBody'),
@@ -255,6 +296,44 @@
             });
         }
 
+        // countered: how `heroName` does vs the selected hero; beats: how the selected hero does vs `heroName`
+        function getScore(heroName) {
+            const [attacker, target] = viewMode === 'countered' ? [heroName, selectedHero] : [selectedHero, heroName];
+            return (counterMatrix[attacker] && counterMatrix[attacker][target] !== undefined) ?
+                counterMatrix[attacker][target] :
+                0;
+        }
+
+        function updateModeUI() {
+            const copy = modeCopy[viewMode];
+            document.getElementById('modeIntro').textContent = copy.intro;
+            ['score20Label', 'score20', 'score10', 'scoreNeg', 'legend20', 'legendNeg20'].forEach(function(id) {
+                document.getElementById(id).textContent = copy[id];
+            });
+
+            const heroName = selectedHero || 'this hero';
+            const labels = {
+                countered: 'Who counters ' + heroName,
+                beats: 'Who ' + heroName + ' counters',
+            };
+            document.querySelectorAll('.view-mode-btn').forEach(function(btn) {
+                btn.querySelector('.view-mode-label').textContent = labels[btn.dataset.mode];
+                if (btn.dataset.mode === viewMode) {
+                    btn.classList.add('border-amber-400/50', 'bg-[#294452]/80', 'text-amber-400');
+                    btn.classList.remove('border-white/5', 'bg-white/5', 'text-slate-300');
+                } else {
+                    btn.classList.remove('border-amber-400/50', 'bg-[#294452]/80', 'text-amber-400');
+                    btn.classList.add('border-white/5', 'bg-white/5', 'text-slate-300');
+                }
+            });
+        }
+
+        window.setViewMode = function(mode) {
+            viewMode = mode;
+            updateModeUI();
+            renderTable();
+        };
+
         function renderTable() {
             if (!selectedHero) {
                 showEmptyState();
@@ -267,10 +346,7 @@
                     .map(h => ({
                         name: h.name,
                         image: heroImages[h.name] ?? 'images/assets/blank-hero.webp',
-                        score: (counterMatrix[h.name] && counterMatrix[h.name][selectedHero] !==
-                            undefined) ?
-                            counterMatrix[h.name][selectedHero] :
-                            0
+                        score: getScore(h.name)
                     }))
                     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
@@ -304,7 +380,7 @@
 
             const selectedRole = heroRoles[selectedHero] ?? '';
             document.getElementById('heroInfo').textContent =
-                'Showing matchups for: ' + selectedHero + ' (' + selectedRole + ')';
+                modeCopy[viewMode].info + selectedHero + ' (' + selectedRole + ')';
 
             applyMobileFilter();
         }
@@ -320,6 +396,7 @@
                     btn.classList.add('border-white/5', 'bg-white/5');
                 }
             });
+            updateModeUI();
             renderTable();
         };
 
@@ -357,9 +434,11 @@
 
         window.addEventListener('resize', applyMobileFilter);
 
-        // Preselect hero from ?hero= param, or random
+        // Preselect mode from ?mode= param, and hero from ?hero= param, or random
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('mode') === 'beats') viewMode = 'beats';
         const heroNames = Object.keys(heroRoles);
-        const urlHero = new URLSearchParams(window.location.search).get('hero');
+        const urlHero = urlParams.get('hero');
         selectHero(urlHero && heroRoles[urlHero] ? urlHero : heroNames[Math.floor(Math.random() * heroNames.length)]);
     </script>
 @endsection
