@@ -157,7 +157,7 @@
             <div>
                 <h3 class="text-sm font-semibold uppercase tracking-wider poppins text-emerald-400 mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    {{ $heroInfo['name'] }} counters
+                    <a href="/counters?hero={{ urlencode($heroInfo['name']) }}&mode=beats" class="hover:text-emerald-300 transition-colors">{{ $heroInfo['name'] }} counters</a>
                 </h3>
                 <div class="flex flex-col gap-2">
                     @foreach ($heroCounters as $target)
@@ -177,7 +177,7 @@
             <div>
                 <h3 class="text-sm font-semibold uppercase tracking-wider poppins text-amber-450 mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-amber-450"></span>
-                    {{ $heroInfo['name'] }} is countered by
+                    <a href="/counters?hero={{ urlencode($heroInfo['name']) }}" class="hover:text-amber-400 transition-colors">{{ $heroInfo['name'] }} is countered by</a>
                 </h3>
                 <div class="flex flex-col gap-2">
                     @foreach ($counteredBy as $threat)
