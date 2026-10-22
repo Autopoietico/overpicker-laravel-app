@@ -71,7 +71,7 @@
         </div>
 
         <!-- View Mode Toggle -->
-        <div class="mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button onclick="setViewMode('countered')"
                 class="view-mode-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-slate-300 font-semibold poppins text-xs uppercase"
                 data-mode="countered">
