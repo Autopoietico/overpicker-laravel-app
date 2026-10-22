@@ -284,7 +284,15 @@
                 tbody.innerHTML = '';
                 entries.forEach(function(entry, index) {
                     const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-white/5 transition-all duration-150 odd:bg-white/[0.02]';
+                    tr.className = 'hover:bg-white/5 transition-all duration-150 odd:bg-white/[0.02] cursor-pointer';
+                    tr.title = 'Select ' + entry.name;
+                    tr.tabIndex = 0;
+                    tr.addEventListener('click', function() {
+                        selectFromList(entry.name);
+                    });
+                    tr.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') selectFromList(entry.name);
+                    });
                     const scoreClass = getScoreClass(entry.score);
                     
                     tr.innerHTML =
@@ -313,6 +321,15 @@
                 'Showing synergies for: ' + selectedHero + ' (' + selectedRole + ')';
 
             applyMobileFilter();
+        }
+
+        // Select a hero from the results lists and bring the new results into view
+        function selectFromList(heroName) {
+            selectHero(heroName);
+            const btn = document.querySelector('.hero-selector-btn[data-hero="' + heroName + '"]');
+            const strip = btn && btn.closest('.overflow-x-auto');
+            if (strip) strip.scrollLeft = btn.offsetLeft - strip.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2;
+            document.getElementById('heroInfo').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         window.selectHero = function(heroName) {
