@@ -1,0 +1,71 @@
+#!/bin/bash
+#
+# Deploy hook: /srv/git/overpicker.win.git/hooks/post-receive
+#
+# Builds the new release in a temporary directory and only replaces the
+# production directory at the end, so the site stays up while installing
+# and the old version is kept if any step fails.
+
+set -euo pipefail
+
+# The production directory
+WWW="/var/www/html/overpicker.win"
+
+# A temporary directory for deployment
+TMP="/srv/tmp/overpicker.win"
+
+# The Git repo
+GIT="/srv/git/overpicker.win.git"
+
+# The Env repo
+ENV="/srv/env/overpicker.win"
+
+trap 'echo "==> DEPLOY FAILED (line $LINENO). Production was not changed."' ERR
+
+step() { echo; echo "==> $*"; }
+
+# Git sets GIT_DIR for hooks; unset it so composer/npm don't get confused
+unset GIT_DIR
+
+step "Checkout into $TMP"
+rm -rf "$TMP"
+mkdir -p "$TMP"
+git --work-tree="$TMP" --git-dir="$GIT" checkout -f
+
+step "Copy env files"
+cp -a "$ENV/." "$TMP"
+
+step "Reuse dependencies from the current release"
+for dir in vendor node_modules; do
+    if [ -d "$WWW/$dir" ]; then
+        cp -a "$WWW/$dir" "$TMP/"
+    fi
+done
+
+cd "$TMP"
+
+step "composer install"
+timeout 300 composer install --no-dev --optimize-autoloader \
+    --no-interaction --no-progress --prefer-dist
+
+step "npm install"
+timeout 300 npm install --no-audit --no-fund --no-progress
+
+step "npm run build"
+timeout 300 npm run build
+
+step "Download API data"
+timeout 180 php artisan app:download-api-data --no-interaction
+
+step "Swap release"
+cd /
+if [ -d "$WWW" ]; then
+    sudo -n chown -R ubuntu:users "$WWW"
+    rm -rf "$WWW.old"
+    mv "$WWW" "$WWW.old"
+fi
+mv "$TMP" "$WWW"
+sudo -n chown -R www-data:users "$WWW"
+rm -rf "$WWW.old"
+
+step "Deploy OK"
