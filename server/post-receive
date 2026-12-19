@@ -35,12 +35,12 @@ git --work-tree="$TMP" --git-dir="$GIT" checkout -f
 step "Copy env files"
 cp -a "$ENV/." "$TMP"
 
-step "Reuse dependencies from the current release"
-for dir in vendor node_modules; do
-    if [ -d "$WWW/$dir" ]; then
-        cp -a "$WWW/$dir" "$TMP/"
-    fi
-done
+# Reuse vendor/ so composer only applies lock changes. node_modules is not
+# reused: npm ci always does a clean install from package-lock.json.
+step "Reuse vendor from the current release"
+if [ -d "$WWW/vendor" ]; then
+    cp -a "$WWW/vendor" "$TMP/"
+fi
 
 cd "$TMP"
 
@@ -48,8 +48,8 @@ step "composer install"
 timeout 300 composer install --no-dev --optimize-autoloader \
     --no-interaction --no-progress --prefer-dist
 
-step "npm install"
-timeout 300 npm install --no-audit --no-fund --no-progress
+step "npm ci"
+timeout 300 npm ci --no-audit --no-fund --no-progress
 
 step "npm run build"
 timeout 300 npm run build
